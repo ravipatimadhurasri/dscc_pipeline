@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r api/requirements.txt pytest==8.4.2 httpx==0.28.1 ruff==0.14.6
+      - run: ruff check api model
+      - run: python model/train.py
+      - run: python -m pytest -q
+      - run: docker build -f api/Dockerfile -t iris-api:test .
+      - run: |
+          size=$(docker image inspect iris-api:test --format '{{.Size}}')
+          test "$size" -lt 500000000

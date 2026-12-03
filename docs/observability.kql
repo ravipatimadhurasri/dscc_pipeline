@@ -1,0 +1,19 @@
+// Run from the Application Insights Logs blade.
+// Completed worker invocations per hour
+traces
+| where message startswith "inference_completed file="
+| summarize completed = count() by bin(timestamp, 1h)
+| order by timestamp asc
+
+// Five slowest files
+traces
+| parse message with "inference_completed file=" file " duration_ms=" duration:real
+| where isnotnull(duration)
+| top 5 by duration desc
+| project timestamp, file, duration
+
+// HTTP response codes for the inference route
+requests
+| where url endswith "/predict"
+| summarize requests = count() by resultCode
+| order by requests desc

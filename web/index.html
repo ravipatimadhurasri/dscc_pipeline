@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iris inference dashboard</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; color: #172a26; background: #f2f7f4; margin: 0; }
+    main { max-width: 960px; margin: 48px auto; padding: 0 20px; }
+    section { background: white; border: 1px solid #d5e0db; border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: 12px; border-bottom: 1px solid #e4ece8; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Iris inference dashboard</h1>
+    <p id="status" role="status">Loading predictions</p>
+    <section>
+      <h2>Species in the latest results</h2>
+      <canvas id="species" aria-label="Prediction count by species" role="img"></canvas>
+    </section>
+    <section>
+      <h2>Recent predictions</h2>
+      <table>
+        <thead><tr><th>Uploaded</th><th>File</th><th>Species</th><th>Confidence</th><th>Model</th><th>Latency</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
