@@ -32,7 +32,7 @@ jobs:
           CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP }}
           REVISION: ${{ github.event.workflow_run.head_sha }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}/api:$REVISION"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/iris-api:$REVISION"
           az containerapp update -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
             --image "$image" --set-env-vars "APP_REVISION=$REVISION"
       - uses: Azure/functions-action@v1
