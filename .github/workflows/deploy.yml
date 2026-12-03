@@ -15,24 +15,12 @@ jobs:
     environment: production
     permissions:
       contents: read
-      packages: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-      - name: Publish image
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REVISION: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}/api"
-          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f api/Dockerfile -t "$image:$REVISION" -t "$image:1.0.0" .
-          docker push "$image:$REVISION"
-          docker push "$image:1.0.0"
-          echo "IMAGE=$image:$REVISION" >> "$GITHUB_ENV"
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -44,8 +32,9 @@ jobs:
           CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP }}
           REVISION: ${{ github.event.workflow_run.head_sha }}
         run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/api:$REVISION"
           az containerapp update -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
-            --image "$IMAGE" --set-env-vars "APP_REVISION=$REVISION"
+            --image "$image" --set-env-vars "APP_REVISION=$REVISION"
       - uses: Azure/functions-action@v1
         with:
           app-name: ${{ vars.AZURE_FUNCTION_APP }}
