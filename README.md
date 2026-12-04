@@ -131,4 +131,4 @@ AppRequests
 
 The [walkthrough](docs/evidence-walkthrough.mp4) includes the recorded upload sequence, dashboard, rejection handling and fired alert. The [deployment run](https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314453684) shows the current production review status. The [defence outline](docs/defence.md) includes timing and discussion prompts.
 
-The [team time log](docs/time-log.md) lists Madhurasri Ravipati, Nitish Kumar BALDIREDDY, Aravind Kumar GUTHA, and Kishore Kora VENKATESULU. Record one row per actual session and total the recorded minutes per member. The day-15 cost comparison and post-defence cleanup evidence are future observations.
+The [team time log](docs/time-log.md) lists Madhurasri Ravipati, Nitish Kumar BALDIREDDY, Aravind Kumar GUTHA, and Kishore Kora VENKATESULU. Each member reported 15 hours across 15 days. Madhurasri handled all Azure work using her student credits. The day-15 cost comparison and post-defence cleanup evidence are future observations.
