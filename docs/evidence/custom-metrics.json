@@ -1,0 +1,10 @@
+[
+  [
+    "inference.latency",
+    3
+  ],
+  [
+    "inference.count",
+    3
+  ]
+]

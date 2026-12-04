@@ -1,0 +1,12 @@
+{
+  "amount": 20.0,
+  "current": {
+    "amount": 0.0,
+    "unit": "EUR"
+  },
+  "thresholds": [
+    20.0,
+    50.0,
+    80.0
+  ]
+}

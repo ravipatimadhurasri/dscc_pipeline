@@ -1,0 +1,8 @@
+{
+  "poisonQueue": "inference-requests-poison",
+  "verifiedUtc": "2026-12-04T10:15:57.8133453Z",
+  "rejectionBlob": "4ea21a32196c94b99e70483d9bae052da6afda0c323cc4da5107d996a3115132/reason.json",
+  "poisonMessage": "poison-1921700dbac84dfd9e84fffed5e1e71c",
+  "reason": "Measurements must be numbers greater than 0 and at most 20",
+  "invalidFile": "invalid-904b5a059c9b412b90c5a0f803a3ca6c.json"
+}

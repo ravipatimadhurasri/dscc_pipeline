@@ -1,0 +1,13 @@
+{
+  "deployUrl": "https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314453684",
+  "ci": "success",
+  "deployResult": null,
+  "deployStatus": "waiting",
+  "sha": "f1454ab6fd4e1f033ce5fcc813ef2f87f559c74a",
+  "ciUrl": "https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314226119",
+  "version": {
+    "api_version": "1.0.0",
+    "model_version": "1.0.0",
+    "revision": "d5f0912a1c240dbdfba7b045191cdaf845cdaf71"
+  }
+}

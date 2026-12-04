@@ -1,0 +1,33 @@
+{
+  "retrievedUtc": "2026-12-04T10:21:29.2208580Z",
+  "query": "AppTraces | parse Message with 'inference_completed file=' FileName ' duration_ms=' Duration:real | where isnotnull(Duration) | top 5 by Duration desc | project TimeGenerated, FileName, Duration",
+  "table": {
+    "columns": [
+      {
+        "name": "TimeGenerated",
+        "type": "datetime"
+      },
+      {
+        "name": "FileName",
+        "type": "string"
+      },
+      {
+        "name": "Duration",
+        "type": "real"
+      }
+    ],
+    "name": "PrimaryResult",
+    "rows": [
+      [
+        "2026-12-04T10:17:05.4255996Z",
+        "dashboard-20261204T101652Z.json",
+        3.505
+      ],
+      [
+        "2026-12-04T10:02:14.4871505Z",
+        "smoke-24953a51c2504e45b1f78ad4d7b6b869.json",
+        2.784
+      ]
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "retrievedUtc": "2026-12-04T10:21:31.2961067Z",
+  "query": "AppRequests | where Name in ('recent','worker','dispatcher') or Url endswith '/predict' | summarize Requests=count() by Name, ResultCode, Success | order by Requests desc",
+  "table": {
+    "columns": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "ResultCode",
+        "type": "string"
+      },
+      {
+        "name": "Success",
+        "type": "bool"
+      },
+      {
+        "name": "Requests",
+        "type": "long"
+      }
+    ],
+    "name": "PrimaryResult",
+    "rows": [
+      [
+        "recent",
+        "200",
+        true,
+        36
+      ],
+      [
+        "worker",
+        "0",
+        false,
+        5
+      ],
+      [
+        "dispatcher",
+        "0",
+        true,
+        3
+      ],
+      [
+        "worker",
+        "0",
+        true,
+        2
+      ]
+    ]
+  }
+}

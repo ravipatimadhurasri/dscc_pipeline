@@ -1,0 +1,30 @@
+[
+  {
+    "elapsed": 0.0,
+    "message": "Upload examples/valid.json to input/demo-e7e41699.json"
+  },
+  {
+    "elapsed": 4.1,
+    "message": "Azure confirmed the blob upload."
+  },
+  {
+    "elapsed": 16.3,
+    "message": "GET /api/recent returned demo-e7e41699.json: setosa, 98.1% confidence, 4.05 ms."
+  },
+  {
+    "elapsed": 16.3,
+    "message": "Upload examples/invalid.json to input/demo-invalid-e7e41699.json"
+  },
+  {
+    "elapsed": 19.9,
+    "message": "Azure confirmed the blob upload."
+  },
+  {
+    "elapsed": 30.9,
+    "message": "Read rejected/7b7e4a77ebc51cf277bcaf058ba3ca1edf616fe45acb2b4d1e2d4f7b5ead945f/reason.json."
+  },
+  {
+    "elapsed": 30.9,
+    "message": "Measurements must be numbers greater than 0 and at most 20"
+  }
+]

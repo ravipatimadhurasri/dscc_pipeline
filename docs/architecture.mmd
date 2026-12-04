@@ -1,0 +1,11 @@
+flowchart LR
+    A[Blob input] --> B[Event Grid dispatcher]
+    B -->|invalid| C[Blob rejected]
+    B -->|valid| D[Storage Queue]
+    D --> E[Function worker]
+    D -->|five failed attempts| F[Poison queue]
+    E --> G[FastAPI on Container Apps]
+    E --> H[Blob output]
+    E --> I[Table Storage]
+    I --> J[Recent results function]
+    J --> K[Static dashboard]

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "email": {
+      "type": "secureString"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Insights/actionGroups",
+      "apiVersion": "2023-01-01",
+      "name": "iris-alerts",
+      "location": "global",
+      "properties": {
+        "groupShortName": "iris-alerts",
+        "enabled": true,
+        "emailReceivers": [
+          {
+            "name": "Project owner",
+            "emailAddress": "[parameters('email')]",
+            "useCommonAlertSchema": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "apiVersion": "2023-12-01",
+      "name": "iris-prediction-errors",
+      "location": "francecentral",
+      "kind": "LogAlert",
+      "dependsOn": [
+        "[resourceId('Microsoft.Insights/actionGroups','iris-alerts')]"
+      ],
+      "properties": {
+        "displayName": "Iris prediction errors",
+        "severity": 3,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "scopes": [
+          "[resourceId('Microsoft.OperationalInsights/workspaces','log-iris')]"
+        ],
+        "criteria": {
+          "allOf": [
+            {
+              "query": "AppRequests | where Name == 'worker' or Url endswith '/predict' | summarize Total=count(), Failures=countif(Success == false or toint(ResultCode) >= 400) | where Total > 0 and 100.0 * Failures / Total > 5",
+              "timeAggregation": "Count",
+              "operator": "GreaterThan",
+              "threshold": 0,
+              "failingPeriods": {
+                "numberOfEvaluationPeriods": 1,
+                "minFailingPeriodsToAlert": 1
+              }
+            }
+          ]
+        },
+        "autoMitigate": true,
+        "actions": {
+          "actionGroups": [
+            "[resourceId('Microsoft.Insights/actionGroups','iris-alerts')]"
+          ]
+        }
+      }
+    }
+  ]
+}

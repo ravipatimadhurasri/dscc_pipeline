@@ -1,6 +1,6 @@
 # Iris inference on Azure
 
-Capstone starter for an event-driven Iris species classifier. One JSON file contains four measurements in centimetres. The API returns a species, confidence, model version and inference duration.
+Event-driven Iris species classification on Azure. One JSON file contains four measurements in centimetres. The API returns a species, confidence, model version and inference duration.
 
 ```mermaid
 flowchart LR
@@ -41,23 +41,94 @@ On the 30 held-out examples, model 1.0.0 reached 93.3% accuracy and 0.933 macro 
 
 Training writes `model/model-1.0.0.joblib` and `model/evaluation.json`. Build from the repository root with `docker build -f api/Dockerfile -t iris-api:local .`.
 
-## Azure setup and evidence
 
-1. Have the team designate one Azure for Students integration subscription. Use the brief's region checks to record the allowed regions, Flex Consumption availability and chosen region. Check Cosmos DB Free Tier capacity. This starter implements the brief's Table Storage fallback. Record the applicable subscription restriction if using it in the submission.
-2. Create and tag the project resource group with `projet=dscc` and `equipe=<team>`. Set the $25 budget and notifications at 20%, 50% and 80% before uploading test traffic.
-3. Provision a Standard LRS storage account with versioning, containers `input`, `output`, `rejected`, `models`, queue `inference-requests`, table `Inferences` and static website hosting. Use unique input filenames so a later upload cannot replace the ETag before its event is processed.
-4. Create the Log Analytics workspace with the 0.2 GB/day cap, workspace-based Application Insights, one Container Apps environment and a Container App with external port 8000, 0.25 vCPU, 0.5 GiB, zero to two replicas and readiness/liveness probes on `/health`. Initially publish a GHCR image and make the package public so Azure can pull it. Set the API's `APPLICATIONINSIGHTS_CONNECTION_STRING` through Azure configuration.
-5. Provision one Python 3.12 Flex Consumption Function App with 512 MB and Application Insights. Enable its system-assigned identity. The owner grants that identity Storage Blob Data Owner, Storage Queue Data Contributor and Storage Table Data Contributor on project storage. Set `BLOB_URL`, `QUEUE_URL`, `TABLE_URL` to the corresponding account service origins, `PipelineQueue__queueServiceUri` to the queue origin and `API_URL` to the Container App origin. Keep the Function App's host storage configuration in Azure.
-6. Replace `REPLACE_WITH_FUNCTION_ORIGIN` in the dashboard script with the HTTPS Function App origin. Upload the two web files to the static website container and allow that exact website origin in Function App CORS.
-7. For the public-repository workflow, create the `production` environment with a required reviewer. The owner configures the GitHub user-assigned managed identity with federated subject `repo:OWNER/REPOSITORY:environment:production`, issuer `https://token.actions.githubusercontent.com` and audience `api://AzureADTokenExchange`. Scope Contributor to the project group. Set the `AZURE_*` GitHub variables referenced in the workflow. Enable deployments with the repository variable `DEPLOY_ENABLED=true` when the initial infrastructure is ready.
-8. After deploying Functions, create the Event Grid subscription targeting `dispatcher` with event type `Microsoft.Storage.BlobCreated` and subject prefix `/blobServices/default/containers/input/`. Upload the two examples. Verify a result, a rejection reason and automatic dashboard refresh. For a poison scenario, enqueue one message with a missing blob in the project queue and record its move after five failed attempts.
-9. Use the three queries in `docs/observability.kql`, capture their results, and configure an Application Insights alert for prediction failures or latency with an email action group. Record the fired alert and check scale-to-zero after traffic stops.
-10. Record actual tagged costs on day 15 and compare them with the estimate. Capture the deployment, uploads, dashboard and monitoring in the five-minute recording. Keep the team time log as work happens. After the defence, obtain approval from the subscription owner before deleting the project group and capture cleanup evidence.
+## Live environment
 
-The dispatcher publishes JSON such as `{"name":"valid.json","etag":"0x8EXAMPLE","size":76,"timestamp":"2026-12-03T12:00:00+00:00"}`. The corresponding Event Grid fields are `eventType=Microsoft.Storage.BlobCreated`, `subject=/blobServices/default/containers/input/blobs/valid.json`, `eventTime` and `data.eTag` / `data.contentLength`.
+[Dashboard](https://stirisg6ybnxk65myho.z28.web.core.windows.net/) · [Latest predictions](https://func-iris-g6ybnxk65myho.azurewebsites.net/api/recent) · [API version](https://api-iris.yellowfield-380c7dab.francecentral.azurecontainerapps.io/version)
 
-The worker keys output blobs by a hash of the filename and ETag, uses the committed blob as the source for metadata and upserts the result into Table Storage. A concurrent duplicate can call inference twice before the first result is written. Both executions converge on the first persisted result.
+![Live Iris dashboard after valid uploads](docs/evidence/dashboard.png)
 
-## Submission status
+## Reproduce the deployment
 
-Model training, Ruff and four API tests passed locally on Windows with Python 3.13. The container targets Python 3.12. Its image build, Azure provisioning commands, subscription validation, deployed integration tests, screenshots, cost report, team time log and recordings are pending.
+1. Use the team's Azure for Students integration subscription. Check its allowed regions and supported Flex Consumption locations. The Iris resources run in France Central. Preserve the existing EUR 20 project budget with actual-spend thresholds of 20%, 50% and 80%.
+2. Run CI to build and publish a public GHCR image. The checked-in ARM template bootstraps the tested Iris image. For a different subscription or project, substitute the image, resource names and public endpoints in the templates and dashboard script before deployment.
+3. From Bash at the repository root, set `ALERT_EMAIL` to the approved recipient and run `bash infra/deploy.sh` with Azure CLI signed in. The script deploys the monitored storage, API and functions, assigns the app's three storage roles, publishes the website, and connects Event Grid once the dispatcher is available. See the [foundation](infra/iris-foundation.json) and [monitoring rule](infra/monitoring.json).
+4. For continuous deployment, configure a user-assigned identity, `id-github-iris`, trusted by issuer `https://token.actions.githubusercontent.com` with audience `api://AzureADTokenExchange` and subject `repo:ravipatimadhurasri/dscc_pipeline:environment:production`. Its Contributor role is scoped to `rg-projet-iris`. The GitHub production environment requires owner approval and permits deployment from main. Set the six `AZURE_*` identifiers/names referenced in the workflow and workflow switch `DEPLOY_ENABLED=true`. No client secret is needed.
+5. A successful CI run on a push to main publishes the version and commit tags. Approve the protected deployment and compare the SHA in `GET /version` with the triggering commit. The deploy job updates the API and functions. Publish changed static assets using the two blob uploads in the setup script.
+6. Upload `examples/valid.json` to the private input container under a unique filename. The worker persists an output blob and an inference row. The site fetches the latest 20 rows every 30 seconds.
+
+```bash
+curl -fsS -H 'Content-Type: application/json' --data-binary @examples/valid.json \
+  https://api-iris.yellowfield-380c7dab.francecentral.azurecontainerapps.io/predict
+```
+
+## Message contract and duplicate delivery
+
+An example BlobCreated event fragment follows. Azure supplies the exact ETag and content length.
+
+```json
+{"eventType":"Microsoft.Storage.BlobCreated","subject":"/blobServices/default/containers/input/blobs/example.json","eventTime":"2026-12-04T10:00:00Z","data":{"eTag":"0x8EXAMPLE","contentLength":77}}
+```
+
+The dispatcher enqueues `{"name":"example.json","etag":"0x8EXAMPLE","size":77,"timestamp":"2026-12-04T10:00:00+00:00"}`. The worker conditions the blob read on its ETag. It hashes filename and ETag, creates the output once, rereads the winning output, and upserts the result into Table Storage. Concurrent workers may both make an HTTP call, but converge on the first persisted result.
+
+## Subscription constraints
+
+| Constraint | Project choice |
+|---|---|
+| Student subscription restricts deployment regions | France Central was allowed and the Flex Consumption app was provisioned there. |
+| The integration subscription already has a Cosmos DB Free Tier account | Used the permitted Table Storage fallback in the Iris storage account. |
+| Device-code login was restricted by the school tenant | The standard interactive Azure CLI login succeeded in Chrome. |
+| Cloud Shell session files were ephemeral | Published the function package from the authenticated local CLI. |
+| Dedicated registry would add standing cost | Used a public GHCR package. |
+
+## Live verification
+
+- The valid dashboard sample completed in about 8.6 seconds from the blob event timestamp to the worker completion trace. The prediction was setosa with 98.1% confidence. Model inference alone took 3.50 ms.
+- The invalid sample produced a rejection reason. The malformed message was found in the poison queue after the configured five attempts. The telemetry query recorded five failed worker requests. [Failure evidence](docs/evidence/negative-results.json)
+- The API scaled to zero replicas when idle. Application Insights recorded both custom metrics. The alert fired on 4 December at 10:20 UTC. The action group has email delivery configured. [Alert evidence](docs/evidence/alerts.json)
+- The workspace cap was 0.2 GB/day. The static website origin was the sole allowed CORS origin on the functions. [Interim cost report](docs/cost-report.pdf)
+
+## Monitoring queries
+
+Run the following queries in the Log Analytics workspace `log-iris`. Each image renders the query and the returned Azure data at the indicated collection time.
+
+### Completed inferences per hour
+
+```kusto
+AppTraces
+| where Message startswith 'inference_completed file='
+| summarize Completed=count() by bin(TimeGenerated,1h)
+| order by TimeGenerated asc
+```
+
+![Completed inferences per hour](docs/evidence/hourly.png)
+
+### Five slowest files
+
+```kusto
+AppTraces
+| parse Message with 'inference_completed file=' FileName ' duration_ms=' Duration:real
+| where isnotnull(Duration)
+| top 5 by Duration desc
+| project TimeGenerated, FileName, Duration
+```
+
+![Five slowest files](docs/evidence/slowest.png)
+
+### HTTP responses and function failures
+
+```kusto
+AppRequests
+| where Name in ('recent','worker','dispatcher') or Url endswith '/predict'
+| summarize Requests=count() by Name, ResultCode, Success
+| order by Requests desc
+```
+
+![HTTP responses and function failures](docs/evidence/responses.png)
+
+## Submission materials
+
+The [walkthrough](docs/evidence-walkthrough.mp4) includes the recorded upload sequence, dashboard, rejection handling and fired alert. The [deployment run](https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314453684) shows the current production review status. The [defence outline](docs/defence.md) includes timing and discussion prompts.
+
+The [team time log](docs/time-log.csv) contains the supplied roster. Record one row per actual session and total the recorded minutes per member. The day-15 cost comparison and post-defence cleanup evidence are future observations.

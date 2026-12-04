@@ -1,0 +1,23 @@
+{
+  "retrievedUtc": "2026-12-04T10:21:27.4705573Z",
+  "query": "AppTraces | where Message startswith 'inference_completed file=' | summarize Completed=count() by bin(TimeGenerated,1h) | order by TimeGenerated asc",
+  "table": {
+    "columns": [
+      {
+        "name": "TimeGenerated",
+        "type": "datetime"
+      },
+      {
+        "name": "Completed",
+        "type": "long"
+      }
+    ],
+    "name": "PrimaryResult",
+    "rows": [
+      [
+        "2026-12-04T10:00:00Z",
+        2
+      ]
+    ]
+  }
+}

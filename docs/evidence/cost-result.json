@@ -1,0 +1,18 @@
+{
+  "columns": [
+    {
+      "name": "PreTaxCost",
+      "type": "Number"
+    },
+    {
+      "name": "Currency",
+      "type": "String"
+    }
+  ],
+  "rows": [
+    [
+      5.538489585707e-06,
+      "EUR"
+    ]
+  ]
+}
