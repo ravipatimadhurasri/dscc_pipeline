@@ -2,6 +2,13 @@
 
 Event-driven Iris species classification on Azure. One JSON file contains four measurements in centimetres. The API returns a species, confidence, model version and inference duration.
 
+## Contributors
+
+- [Madhurasri Ravipati](https://github.com/ravipatimadhurasri) deployed the Azure services, tested the live pipeline, monitored costs and prepared the submission materials.
+- [Nitish Kumar BALDIREDDY](https://github.com/Baldireddy) built the FastAPI endpoints, dispatcher, queue worker and dashboard.
+- [Aravind Kumar GUTHA](https://github.com/GuthaAravind) wrote the API tests, built the Docker image and configured continuous integration.
+- [Kishore Kora VENKATESULU](https://github.com/Kishore12112003) documented the dataset, trained the classifier and evaluated it against the baseline.
+
 ```mermaid
 flowchart LR
     A[Blob input] --> B[Event Grid dispatcher]
