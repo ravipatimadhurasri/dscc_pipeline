@@ -44,7 +44,7 @@ Training writes `model/model-1.0.0.joblib` and `model/evaluation.json`. Build fr
 
 ## Live environment
 
-[Dashboard](https://stirisg6ybnxk65myho.z28.web.core.windows.net/) · [Latest predictions](https://func-iris-g6ybnxk65myho.azurewebsites.net/api/recent) · [API version](https://api-iris.yellowfield-380c7dab.francecentral.azurecontainerapps.io/version)
+[Dashboard](https://stirisg6ybnxk65myho.z28.web.core.windows.net/) Â· [Latest predictions](https://func-iris-g6ybnxk65myho.azurewebsites.net/api/recent) Â· [API version](https://api-iris.yellowfield-380c7dab.francecentral.azurecontainerapps.io/version)
 
 ![Live Iris dashboard after valid uploads](docs/evidence/dashboard.png)
 
@@ -53,7 +53,7 @@ Training writes `model/model-1.0.0.joblib` and `model/evaluation.json`. Build fr
 1. Use the team's Azure for Students integration subscription. Check its allowed regions and supported Flex Consumption locations. The Iris resources run in France Central. Preserve the existing EUR 20 project budget with actual-spend thresholds of 20%, 50% and 80%.
 2. Run CI to build and publish a public GHCR image. The checked-in ARM template bootstraps the tested Iris image. For a different subscription or project, substitute the image, resource names and public endpoints in the templates and dashboard script before deployment.
 3. From Bash at the repository root, set `ALERT_EMAIL` to the approved recipient and run `bash infra/deploy.sh` with Azure CLI signed in. The script deploys the monitored storage, API and functions, assigns the app's three storage roles, publishes the website, and connects Event Grid once the dispatcher is available. See the [foundation](infra/iris-foundation.json) and [monitoring rule](infra/monitoring.json).
-4. For continuous deployment, configure a user-assigned identity, `id-github-iris`, trusted by issuer `https://token.actions.githubusercontent.com` with audience `api://AzureADTokenExchange` and subject `repo:ravipatimadhurasri/dscc_pipeline:environment:production`. Its Contributor role is scoped to `rg-projet-iris`. The GitHub production environment requires owner approval and permits deployment from main. Set the six `AZURE_*` identifiers/names referenced in the workflow and workflow switch `DEPLOY_ENABLED=true`. No client secret is needed.
+4. For continuous deployment, configure a user-assigned identity, `id-github-iris`, trusted by issuer `https://token.actions.githubusercontent.com` with audience `api://AzureADTokenExchange` and subject `repo:ravipatimadhurasri@270422351/dscc_pipeline@1482679648:environment:production`. Its Contributor role is scoped to `rg-projet-iris`. The GitHub production environment requires owner approval and permits deployment from main. Set the six `AZURE_*` identifiers/names referenced in the workflow and workflow switch `DEPLOY_ENABLED=true`. No client secret is needed.
 5. A successful CI run on a push to main publishes the version and commit tags. Approve the protected deployment and compare the SHA in `GET /version` with the triggering commit. The deploy job updates the API and functions. Publish changed static assets using the two blob uploads in the setup script.
 6. Upload `examples/valid.json` to the private input container under a unique filename. The worker persists an output blob and an inference row. The site fetches the latest 20 rows every 30 seconds.
 
@@ -129,6 +129,6 @@ AppRequests
 
 ## Submission materials
 
-The [walkthrough](docs/evidence-walkthrough.mp4) includes the recorded upload sequence, dashboard, rejection handling and fired alert. The [deployment run](https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314453684) shows the current production review status. The [defence outline](docs/defence.md) includes timing and discussion prompts.
+The [walkthrough](docs/evidence-walkthrough.mp4) includes the recorded upload sequence, dashboard, rejection handling and fired alert. The [deployment run](https://github.com/ravipatimadhurasri/dscc_pipeline/actions/runs/47314453684) completed successfully on attempt 2. The live API reported the approved commit `f1454ab`, and the redeployed recent-results function returned three predictions. The [defence outline](docs/defence.md) includes timing and discussion prompts.
 
 The [team time log](docs/time-log.md) lists Madhurasri Ravipati, Nitish Kumar BALDIREDDY, Aravind Kumar GUTHA, and Kishore Kora VENKATESULU. Each member reported 15 hours across 15 days. Madhurasri handled all Azure work using her student credits. The day-15 cost comparison and post-defence cleanup evidence are future observations.
