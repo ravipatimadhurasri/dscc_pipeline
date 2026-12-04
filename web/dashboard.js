@@ -1,7 +1,7 @@
-const endpoint = "REPLACE_WITH_FUNCTION_ORIGIN/api/recent";
+const endpoint = "https://func-iris-g6ybnxk65myho.azurewebsites.net/api/recent";
 const species = ["setosa", "versicolor", "virginica"];
 const results = document.querySelector("#results");
-const status = document.querySelector("#status");
+const statusElement = document.querySelector("#status");
 const chart = window.Chart && new Chart(document.querySelector("#species"), {
   type: "bar",
   data: {
@@ -33,9 +33,9 @@ async function refresh() {
       chart.data.datasets[0].data = counts;
       chart.update();
     }
-    status.textContent = rows.length ? "Updated " + new Date().toLocaleTimeString() : "No predictions yet";
+    statusElement.textContent = rows.length ? "Updated " + new Date().toLocaleTimeString() : "No predictions yet";
   } catch (error) {
-    status.textContent = "Could not refresh predictions (" + error.message + ")";
+    statusElement.textContent = "Could not refresh predictions (" + error.message + ")";
   } finally {
     setTimeout(refresh, 30000);
   }

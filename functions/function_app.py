@@ -131,7 +131,7 @@ def worker(message: func.QueueMessage):
 
 
 @app.route(route="recent", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
-def recent(_request: func.HttpRequest):
+def recent(req: func.HttpRequest):
     rows = table().query_entities("PartitionKey eq @partition",
                                  parameters={"partition": PARTITION}, results_per_page=20)
     from itertools import islice
