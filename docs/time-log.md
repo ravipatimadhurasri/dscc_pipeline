@@ -26,6 +26,6 @@ Madhurasri Ravipati handled all Azure work using her Azure for Students credits.
 | 9 | Deploy the services and connect GitHub Actions to production | Madhurasri Ravipati |
 | 10 | Test valid uploads, rejection and poison-queue handling in Azure | Madhurasri Ravipati |
 | 11 | Configure monitoring and verify alerts, scale-to-zero and costs | Madhurasri Ravipati |
-| 12 | Prepare documentation, screenshots, walkthrough video and defence notes | Unassigned |
+| 12 | Prepare documentation, screenshots, walkthrough video and defence notes | Madhurasri Ravipati |
 
 [Open the daily log](time-log.csv) for the 60 individual entries. Calendar dates and task details for individual sessions have yet to be supplied.
